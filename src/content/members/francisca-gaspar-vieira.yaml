@@ -1,0 +1,54 @@
+name: Francisca Gaspar Vieira
+status: current
+role: Associated Member
+order: 47
+group: associated-members
+image: francisca-gaspar-vieira.jpeg
+description: >-
+  I am a PhD student supervised by Dr. Britta Velten (Centre for Organismal Studies, Heidelberg University)
+  and co-supervised by Dr. Julio Saez-Rodriguez (EMBL's European Bioinformatics Institute), as a fellow
+  member of the European Laboratory for Learning and Intelligent Systems (ELLIS) PhD program. In my
+  research, I am developing statistical methods and computational tools based on probabilistic factor
+  models to infer and compare perturbation responses from single-cell CRISPR screens across different
+  biological contexts on time-course data. I hold an Integrated Master's degree in Biological Engineering
+  and a second Master's degree in Computational Biology and Bioinformatics. In my first master's thesis,
+  I was at the Laboratory of Gene Technology at KU Leuven, investigating bacteriophage genomics and
+  biocontrol. In my second master's thesis, I focused on multi-omics integration and classification of
+  glioma types, at NOVA Math - Center for Mathematics and Applications, NOVA University of Lisbon, where
+  I continued for one more year as a researcher on identifying biomolecular mechanisms driving human
+  disease, discovering new therapeutic targets, performing patient stratification and predicting patient
+  outcomes.
+research_interests: >-
+  I am fascinated by the incredible potential of computational methods to decode genetic patterns, extract
+  meaningful insights from complex biological datasets, and disentangle different phenotypes. My current
+  research focuses on analyzing single-cell transcriptomics data with CRISPR-based genetic perturbations
+  to understand the regulatory mechanisms governing cellular function and development. In particular, I
+  aim to build upon probabilistic factor models to identify molecular signatures of various interventions
+  and compare them across different biological contexts and time points, uncovering their interplay with
+  dynamic processes.
+email: francisca.gaspar.vieira@cos.uni-heidelberg.de
+orcid: 0000-0002-9767-4356
+professional_career:
+- period: "2026"
+  position: Visiting PhD Student, European Bioinformatics Institute (EBI, Hinxton, UK)
+- period: 2024-present
+  position: PhD Student, Velten Group, Centre for Organismal Studies, Heidelberg University, Germany
+- period: 2023-2024
+  position: Research Assistant, NOVA Math - Center for Mathematics and Applications, NOVA University of
+    Lisbon, Portugal
+- period: "2023"
+  position: Member of PerMediK (Personalized Medicine in Chronic Kidney Disease) COST Action, European
+    Cooperation in Science and Technology
+- period: 2022-2023
+  position: Research internship, NOVA Math - Center for Mathematics and Applications, NOVA University of
+    Lisbon, Portugal
+- period: "2021"
+  position: Research internship, Laboratory of Gene Technology, KU Leuven, Belgium
+- period: "2020"
+  position: Research internship, Computer and Robot Vision Laboratory, University of Lisbon, Portugal
+education:
+- period: 2021-2023
+  degree: Master in Computational Biology and Bioinformatics, NOVA University of Lisbon, Portugal
+- period: 2016-2021
+  degree: Integrated Master in Biological Engineering, Instituto Superior Técnico, University of Lisbon,
+    Portugal

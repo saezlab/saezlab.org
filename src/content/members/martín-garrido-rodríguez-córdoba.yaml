@@ -1,8 +1,11 @@
 name: Martín Garrido Rodríguez-Córdoba
-status: current
+status: alumni
 role: Postdoc
-order: 14
-group: postdocs
+order: 68
+membership:
+  start_year: 2021
+  end_year: 2026
+linkedin: https://www.linkedin.com/in/martingarridorc/
 image: martin-garrido-rodriguez-cordoba.jpg
 description: I started my professional journey in 2015 with a Bachelor’s degree in Biochemistry from the
   University of Córdoba in Spain, my hometown. During my undergraduate thesis, I got my first taste of
