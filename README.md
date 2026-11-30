@@ -58,10 +58,22 @@ src/
 
 5. Open [http://localhost:4321](http://localhost:4321) in your browser.
 
+## Requesting a Change
+
+All editable content lives in this repository; nothing is read from Google Sheets any more.
+
+1. **Email the website maintainer** (Jonathan Schaul, address on the [team page](https://saezlab.org/team))
+   with the change you need: a new or updated profile, a photo, a featured publication, a text fix.
+   The change is implemented and checked for you. This is the preferred route.
+2. **Open a Pull Request** on this repository if you prefer to make the change yourself. Please also
+   send an email with Julio in CC so the change can be confirmed before it is merged.
+
+Publications and funding update themselves from ORCID once a week; they only need a request when
+something is missing or wrong.
+
 ## Content Management
 
-Team profiles live in local YAML files. Software and publication curation still use the
-[Google Sheets document](https://docs.google.com/spreadsheets/d/1Mjn0C3gjSr5Wl2ZG41X813LLhL-y47DvLeEUCmagTe8).
+This section is the reference for whoever implements a change.
 
 ### Team Members
 
@@ -122,11 +134,37 @@ production output. Other site collections still need network access and GitHub c
 
 ### Publications
 
-Publications are automatically fetched from PubMed using ORCID.
+Publications are fetched from ORCID (Julio's record) at build time. Two files in
+`src/content/publications/` curate that list:
+
+- **`featured.yaml`**: the publications in the "Featured" tab, in display order. Each entry needs at
+  least one of `pmid`, `doi` or `title`; always give the `doi` when there is one, because many ORCID entries carry no PMID and
+  a `pmid`-only entry then matches nothing. Entries that match no publication are
+  skipped with a `[featured publications]` warning in the build output.
+
+  ```yaml
+  - pmid: "42697996"
+    doi: 10.1038/s41592-026-03182-y
+    title: "Benchmarking biomedical foundation models"
+  ```
+
+- **`preprint_matches.yaml`**: preprints and the title of their published version. An entry counts
+  as a preprint when ORCID types it as one or its DOI comes from a preprint server (bioRxiv,
+  medRxiv, Research Square, Preprints.org, arXiv, ChemRxiv). Preprints are
+  linked to their published paper automatically when titles and authors are similar; add an entry
+  when that fails, typically because the title changed. An entry with both titles hides the preprint
+  once a publication with that `published_title` is in the ORCID list; until then the preprint stays
+  visible and the build prints a "stays visible" warning.
+
+  ```yaml
+  - preprint_title: "Community-based biomedical context to unlock agentic systems"
+    published_title: "BioContextAI is a community hub for agentic biomedical systems."
+  ```
 
 ### Software
 
-Software tools are managed in the **software** sheet. Categories should be comma-separated values (e.g., `"featured, tool"` or `"database, tool"`).
+There is no software page. The "Software" navigation item links to
+[github.com/saezlab](https://github.com/saezlab), and `/software` redirects there.
 
 ### Home Page Content
 
@@ -141,20 +179,6 @@ These files support full MDX syntax, allowing you to use React components and Ma
 ### Navigation
 
 The main navigation menu is configured in `src/config/navigation.ts`. To add, remove, or reorder menu items, edit this file.
-
-## Google Sheets Schemas
-
-### Software Sheet
-| Column | Description | Example |
-|--------|-------------|---------|
-| name | Software name | "BioCypher" |
-| short_description | Brief description | "A framework for..." |
-| long_description | Detailed description | "Extended description..." |
-| code_repository | GitHub/GitLab URL | "https://github.com/..." |
-| website | Project website | "https://biocypher.org" |
-| publication | Publication URL | "https://doi.org/..." |
-| image | Image filename | "biocypher.png" |
-| categories | Comma-separated categories | "featured, tool" |
 
 ## Building for Production
 
@@ -176,8 +200,6 @@ The site can be deployed to any static hosting service. For example, to deploy t
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+See [Requesting a Change](#requesting-a-change): email the maintainer, or open a Pull Request and
+CC Julio on an email about it. Before opening a Pull Request, run `pnpm build` and check the pages
+you touched with `pnpm dev`.

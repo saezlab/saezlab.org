@@ -13,5 +13,9 @@ export default defineConfig({
     },
    site: 'https://saezlab.org',
    base: '',
+   // The software catalogue page was retired; the navigation links to GitHub instead.
+   redirects: {
+     '/software': 'https://github.com/saezlab',
+   },
   integrations: [react(), mdx()]
 });

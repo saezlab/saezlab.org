@@ -1,5 +1,7 @@
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { z } from 'astro:content';
+import { readFile } from 'node:fs/promises';
+import yaml from 'js-yaml';
 
 /**
  * Normalize a string: remove accents/diacritics, convert to lowercase
@@ -101,6 +103,29 @@ function publicationsMatchSimple(
   ) >= 0.7;
 }
 
+// ORCID often records a preprint with another work type (older bioRxiv entries in
+// particular), so preprints are also recognised by the DOI their server issues.
+// Cold Spring Harbor Laboratory Press journals such as Genome Research share the
+// 10.1101 prefix with bioRxiv/medRxiv, hence the strict pattern for that prefix.
+const PREPRINT_DOI_PATTERNS = [
+  /^10\.1101\/(\d{6}|\d{4}\.\d{2}\.\d{2}\.\d+)(v\d+)?$/i, // bioRxiv, medRxiv
+  /^10\.64898\//i, // bioRxiv, medRxiv (openRxiv, from late 2025)
+  /^10\.21203\/rs\./i, // Research Square
+  /^10\.20944\/preprints/i, // Preprints.org
+  /^10\.48550\/arxiv\./i, // arXiv
+  /^10\.26434\/chemrxiv/i, // ChemRxiv
+];
+
+function isPreprintDoi(doi?: string): boolean {
+  if (!doi) return false;
+  const value = doi.trim();
+  return PREPRINT_DOI_PATTERNS.some(pattern => pattern.test(value));
+}
+
+function isCorrectionNotice(title: string): boolean {
+  return /^\s*((author|publisher)\s+)?(correction|corrigendum|erratum|addendum)\b/i.test(title);
+}
+
 interface OrcidWork {
   'put-code': number;
   'title': {
@@ -167,93 +192,46 @@ function parseAuthorsFromXml(xml: string): { authors: string; firstAuthor: strin
   };
 }
 
-interface PreprintPublicationSheetConfig {
-  spreadsheetId: string;
-  sheetName: string;
-}
+const preprintMatchesSchema = z.array(
+  z.object({
+    preprint_title: z.string().min(1),
+    published_title: z.string().min(1).optional(),
+  }).strict()
+);
 
 function normalizeTitleKey(title: string): string {
   return normalizeStr(title).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-// Simple CSV parser that handles quoted values
-function parseCSVRow(row: string): string[] {
-  const result: string[] = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < row.length; i++) {
-    const char = row[i];
-    const nextChar = row[i + 1];
-
-    if (char === '"' && inQuotes && nextChar === '"') {
-      current += '"';
-      i++;
-    } else if (char === '"') {
-      inQuotes = !inQuotes;
-    } else if (char === ',' && !inQuotes) {
-      result.push(current.trim());
-      current = '';
-    } else {
-      current += char;
-    }
-  }
-
-  result.push(current.trim());
-  return result.map(field => {
-    if (field.startsWith('"') && field.endsWith('"')) {
-      return field.slice(1, -1);
-    }
-    return field;
-  });
-}
-
-async function fetchPreprintTitleMatches(
-  config: PreprintPublicationSheetConfig | undefined,
+/**
+ * Read the local preprint/published title list. Returns, for every entry that names a
+ * published version, the published title keyed by the normalized preprint title.
+ */
+async function loadPreprintTitleMatches(
+  filePath: string | undefined,
+  root: URL,
   logger: LoaderContext['logger']
-): Promise<Set<string>> {
-  if (!config) return new Set();
+): Promise<Map<string, string>> {
+  if (!filePath) return new Map();
 
-  const url = `https://docs.google.com/spreadsheets/d/${config.spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(config.sheetName)}`;
-  logger.info(`Fetching preprint title matches from sheet: ${config.sheetName}`);
+  const fileUrl = new URL(filePath, root);
+  logger.info(`Reading preprint title matches from ${filePath}`);
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch sheet "${config.sheetName}": ${response.statusText}`);
+  const parsed = preprintMatchesSchema.safeParse(yaml.load(await readFile(fileUrl, 'utf-8')));
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ');
+    throw new Error(`Invalid preprint match file ${filePath}: ${issues}`);
   }
 
-  const csvText = await response.text();
-  const rows = csvText.split('\n').filter(row => row.trim());
-  if (rows.length <= 1) return new Set();
-
-  const normalizeHeader = (h: string) =>
-    h.replace(/^\uFEFF/, '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const header = parseCSVRow(rows[0]).map(normalizeHeader);
-  const findHeaderIndex = (includesAll: string[]) =>
-    header.findIndex(h => includesAll.every(token => h.includes(token)));
-
-  const preprintTitleIdx = findHeaderIndex(['preprint', 'title']);
-  const publishedTitleIdx = findHeaderIndex(['published', 'title']);
-
-  if (preprintTitleIdx === -1 || publishedTitleIdx === -1) {
-    throw new Error(
-      `Sheet "${config.sheetName}" is missing required columns. Found headers: ${header.join(' | ')}`
-    );
+  const publishedTitles = new Map<string, string>();
+  for (const entry of parsed.data) {
+    if (entry.published_title) publishedTitles.set(normalizeTitleKey(entry.preprint_title), entry.published_title);
   }
 
-  const hideTitles = new Set<string>();
-  for (let i = 1; i < rows.length; i++) {
-    const row = parseCSVRow(rows[i]);
-    const preprintTitle = (row[preprintTitleIdx] || '').trim();
-    const publishedTitle = (row[publishedTitleIdx] || '').trim();
-    if (!preprintTitle || !publishedTitle) continue;
-    hideTitles.add(normalizeTitleKey(preprintTitle));
-  }
-
-  return hideTitles;
+  return publishedTitles;
 }
 
-export function orcidLoader(options: { orcid: string; preprintPublicationSheet?: PreprintPublicationSheetConfig }): Loader {
+export function orcidLoader(options: { orcid: string; preprintMatchesFile?: string }): Loader {
   return {
     name: 'orcid-loader',
     schema: z.object({
@@ -283,13 +261,13 @@ export function orcidLoader(options: { orcid: string; preprintPublicationSheet?:
         }).optional(),
       }))
     }),
-    load: async ({ store, logger }: LoaderContext) => {
+    load: async ({ store, logger, config }: LoaderContext) => {
       logger.info('ORCID Loader starting');
       const ORCID_ID = options.orcid;
       const BASE_URL = `https://pub.orcid.org/v3.0/${ORCID_ID}/works`;
 
       try {
-        const hidePreprintTitles = await fetchPreprintTitleMatches(options.preprintPublicationSheet, logger);
+        const preprintMatches = await loadPreprintTitleMatches(options.preprintMatchesFile, config.root, logger);
         const response = await fetch(BASE_URL, {
           headers: {
             'Accept': 'application/vnd.orcid+json',
@@ -398,7 +376,11 @@ export function orcidLoader(options: { orcid: string; preprintPublicationSheet?:
             const typeMatch = workXml.match(/<work:type>(.*?)<\/work:type>/);
             const workType = typeMatch?.[1]?.toLowerCase() || '';
             const titleString = title.toLowerCase();
-            const isPreprint = workType.includes('preprint') || titleString.includes('biorxiv') || titleString.includes('arxiv');
+            const isPreprint =
+              workType.includes('preprint') ||
+              titleString.includes('biorxiv') ||
+              titleString.includes('arxiv') ||
+              isPreprintDoi(doi);
             const isReview = workType.includes('review') || titleString.includes('review');
 
             let europePmc: string | undefined;
@@ -462,13 +444,23 @@ export function orcidLoader(options: { orcid: string; preprintPublicationSheet?:
         });
 
         // Match preprints to their published versions at build time
-        logger.info(`Matching preprints to published versions (skipping ${hidePreprintTitles.size} preprints listed in sheet)...`);
-        const nonPreprints = allPublications.filter(p => !p.isPreprint);
+        logger.info(`Matching preprints to published versions (${preprintMatches.size} pairs listed in the preprint match file)...`);
+        // A correction notice repeats the paper's title, so it must not stand in for the paper.
+        const nonPreprints = allPublications.filter(p => !p.isPreprint && !isCorrectionNotice(p.title));
+
+        // A match file entry hides its preprint only once the published paper is in the
+        // list. Until then the preprint stays visible, so a paper never disappears because
+        // its published version has not reached the ORCID record yet.
+        const publishedTitleKeys = new Set(nonPreprints.map(p => normalizeTitleKey(p.title)));
+        const hiddenByMatchFile = (title: string): boolean => {
+          const publishedTitle = preprintMatches.get(normalizeTitleKey(title));
+          return publishedTitle !== undefined && publishedTitleKeys.has(normalizeTitleKey(publishedTitle));
+        };
         let matchCount = 0;
 
         for (const pub of allPublications) {
           if (!pub.isPreprint) continue;
-          if (hidePreprintTitles.has(normalizeTitleKey(pub.title))) {
+          if (hiddenByMatchFile(pub.title)) {
             continue;
           }
 
@@ -501,9 +493,16 @@ export function orcidLoader(options: { orcid: string; preprintPublicationSheet?:
         const filteredPublications = allPublications.filter(pub => {
           if (!pub.isPreprint) return true;
           const hasPublished = Boolean((pub as any).publishedVersion);
-          const inSheet = hidePreprintTitles.has(normalizeTitleKey(pub.title));
-          return !hasPublished && !inSheet;
+          return !hasPublished && !hiddenByMatchFile(pub.title);
         });
+
+        for (const pub of filteredPublications) {
+          if (!pub.isPreprint) continue;
+          const publishedTitle = preprintMatches.get(normalizeTitleKey(pub.title));
+          if (publishedTitle !== undefined) {
+            logger.warn(`Preprint "${pub.title}" stays visible: its published version "${publishedTitle}" from the preprint match file is not in the ORCID record`);
+          }
+        }
 
         store.set({
           id: 'publications_loaded',

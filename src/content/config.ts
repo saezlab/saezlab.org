@@ -1,18 +1,15 @@
 import { defineCollection, z } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
+import yaml from 'js-yaml';
 import { orcidLoader } from './loaders/orcid';
 import { fundingLoader } from './loaders/funding';
 import { githubLoader } from './loaders/github';
-import { googleSheetsLoader } from './loaders/google-sheets';
 // @ts-check
 
 const publications_loaded = defineCollection({
   loader: orcidLoader({
     orcid: '0000-0002-8552-8976',
-    preprintPublicationSheet: {
-      spreadsheetId: '1Mjn0C3gjSr5Wl2ZG41X813LLhL-y47DvLeEUCmagTe8',
-      sheetName: 'Preprint Publication Title Match',
-    }
+    preprintMatchesFile: './src/content/publications/preprint_matches.yaml',
   }),
 });
 
@@ -68,20 +65,28 @@ const members = defineCollection({
     }
   }),
 });
-const software = defineCollection({
-  loader: googleSheetsLoader({
-    spreadsheetId: '1Mjn0C3gjSr5Wl2ZG41X813LLhL-y47DvLeEUCmagTe8',
-    sheetName: 'software',
-    headers: ['name', 'short_description', 'long_description', 'code_repository', 'website', 'publication', 'image', 'categories'],
-  }),
-});
-
+// Order in the file is the display order; `order` records it because collection
+// entries are not guaranteed to come back in file order.
 const featured_publications = defineCollection({
-  loader: googleSheetsLoader({
-    spreadsheetId: '1Mjn0C3gjSr5Wl2ZG41X813LLhL-y47DvLeEUCmagTe8',
-    sheetName: 'Featured Publications',
-    headers: ['featured_pmid', 'featured_title', 'featured_doi'],
+  loader: file('./src/content/publications/featured.yaml', {
+    // Keyed by position so entries in the file need no id of their own.
+    parser: (text) =>
+      Object.fromEntries(
+        (yaml.load(text) as Record<string, unknown>[]).map((entry, index) => [
+          String(index + 1).padStart(3, '0'),
+          { ...entry, order: index },
+        ])
+      ),
   }),
+  schema: z.object({
+    order: z.number().int().nonnegative(),
+    pmid: z.coerce.string().regex(/^\d+$/, 'PMID must be digits only').optional(),
+    doi: z.string().regex(/^10\.\S+$/, 'DOI must look like 10.xxxx/yyyy, without a URL prefix').optional(),
+    title: z.string().min(1).optional(),
+  }).strict().refine(
+    ({ pmid, doi, title }) => Boolean(pmid || doi || title),
+    'Featured publications need at least one of pmid, doi or title',
+  ),
 });
 
 export const collections = {
@@ -89,6 +94,5 @@ export const collections = {
   funding_loaded,
   teams_loaded,
   members,
-  software,
   featured_publications,
 }; 

@@ -53,10 +53,11 @@ for (const publication of publicationsData) {
 }
 
 const featuredPublications = featuredPublicationRows
+  .sort((a, b) => a.data.order - b.data.order)
   .reduce((ordered: Publication[], row) => {
-    const pmidKey = normalizeValue(row.data.featured_pmid);
-    const doiKey = normalizeValue(row.data.featured_doi);
-    const titleKey = normalizeTitle(row.data.featured_title);
+    const pmidKey = normalizeValue(row.data.pmid);
+    const doiKey = normalizeValue(row.data.doi);
+    const titleKey = normalizeTitle(row.data.title);
 
     let match: Publication | undefined;
     if (pmidKey) {
@@ -68,7 +69,13 @@ const featuredPublications = featuredPublicationRows
     if (!match && titleKey) {
       match = publicationsByTitle.get(titleKey);
     }
-    if (!match) return ordered;
+    if (!match) {
+      const label = [row.data.pmid && `pmid ${row.data.pmid}`, row.data.doi && `doi ${row.data.doi}`, row.data.title]
+        .filter(Boolean)
+        .join(', ');
+      console.warn(`[featured publications] No publication found for entry ${row.id} (${label})`);
+      return ordered;
+    }
 
     const matchKey =
       (match.pmid && `pmid:${normalizeValue(match.pmid)}`) ||

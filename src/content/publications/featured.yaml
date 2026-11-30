@@ -1,0 +1,68 @@
+# Featured publications, shown in this order in the "Featured" tab of /publications.
+#
+# Each entry needs at least one of: pmid, doi, title. They are matched against the
+# ORCID publication list by PMID first, then DOI, then title. An entry that matches
+# nothing is skipped and reported as a warning during `pnpm build`.
+# Give the doi whenever possible: about 40% of the ORCID entries carry no PMID, so an
+# entry with only a pmid often matches nothing. `title` is a last-resort match and a label.
+
+- doi: 10.1038/s41467-026-77924-z
+  title: "SpaCEy links spatial tissue patterns to clinical outcomes using explainable graph neural networks"
+- pmid: "42697996"
+  doi: 10.1038/s41592-026-03182-y
+  title: "Benchmarking biomedical foundation models"
+- pmid: "41741430"
+  doi: 10.1038/s41467-026-69332-0
+- pmid: "41251164"
+  title: "OmniPath: integrated knowledgebase for multi-omics analysis."
+- pmid: "41173856"
+  title: "A cross-study transcriptional patient map of heart failure defines conserved multicellular coordination in cardiac remodeling."
+- pmid: "40473842"
+  title: "Dynamic multi-omics and mechanistic modeling approach uncovers novel mechanisms of kidney fibrosis progression."
+- pmid: "38862466"
+  title: "DOT: a flexible multi-objective optimization framework for transferring features across single-cell and spatial omics"
+- pmid: "37991480"
+  title: "Multicellular factor analysis of single-cell data for a tissue-centric understanding of disease"
+- pmid: "37843125"
+  title: "Expanding the coverage of regulons from high-confidence prior knowledge for accurate estimation of transcription factor activities"
+- pmid: "40307222"
+  doi: 10.1038/s41467-025-59448-0
+  title: "Learning tissue representation by identification of persistent local patterns in spatial omics data."
+- pmid: "40404650"
+- pmid: "39843580"
+- pmid: "39501036"
+- pmid: "39223377"
+- pmid: "38890548"
+  doi: 10.1038/s44320-024-00041-w
+  title: "Molecular causality in the advent of foundation models."
+- pmid: "38454145"
+- pmid: "37337100"
+- pmid: "37365273"
+  doi: 10.1038/s41576-023-00618-5
+  title: "Gene regulatory network inference in the era of single-cell multi-omics."
+- pmid: "35948637"
+- pmid: "35680885"
+- pmid: "35422018"
+  doi: 10.1186/s13059-022-02663-5
+  title: "Explainable multiview framework for dissecting spatial relationships from highly multiplexed data."
+- pmid: "33749993"
+- pmid: "33502086"
+- pmid: "32051003"
+- pmid: "32073727"
+  doi: 10.15252/msb.20188664
+  title: "Patient-specific logic models of signaling pathways from screenings on cancer biopsies to prioritize personalized combination therapies."
+# Not shown yet: Julio's ORCID record only has the bioRxiv version of this paper
+# (10.1101/337915), not the Genome Research one. No title here on purpose, so it does
+# not fall back to featuring the preprint. It will match once the paper is in ORCID.
+- pmid: "31340985"
+  doi: 10.1101/gr.240663.118
+- pmid: "31209238"
+- pmid: "29295995"
+  doi: 10.1038/s41467-017-02391-6
+  title: "Perturbation-response genes reveal signaling footprints in cancer gene expression."
+- pmid: "27898060"
+  doi: 10.1038/nmeth.4077
+  title: "OmniPath: guidelines and gateway for literature-curated signaling pathway resources."
+- pmid: "27397505"
+- pmid: "26901648"
+- doi: 10.1038/s42256-025-01069-9
