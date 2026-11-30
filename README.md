@@ -64,9 +64,9 @@ All editable content lives in this repository; nothing is read from Google Sheet
 
 1. **Email the website maintainer** (Jonathan Schaul, address on the [team page](https://saezlab.org/team))
    with the change you need: a new or updated profile, a photo, a featured publication, a text fix.
-   The change is implemented and checked for you. This is the preferred route.
-2. **Open a Pull Request** on this repository if you prefer to make the change yourself. Please also
-   send an email with Julio in CC so the change can be confirmed before it is merged.
+   Put Julio in CC so it is clear the change is approved. The change is then implemented and
+   checked for you. This is the preferred route.
+2. **Open a Pull Request** on this repository if you prefer to make the change yourself.
 
 Publications and funding update themselves from ORCID once a week; they only need a request when
 something is missing or wrong.
@@ -200,6 +200,6 @@ The site can be deployed to any static hosting service. For example, to deploy t
 
 ## Contributing
 
-See [Requesting a Change](#requesting-a-change): email the maintainer, or open a Pull Request and
-CC Julio on an email about it. Before opening a Pull Request, run `pnpm build` and check the pages
-you touched with `pnpm dev`.
+See [Requesting a Change](#requesting-a-change): email the maintainer with Julio in CC, or open a
+Pull Request. Before opening a Pull Request, run `pnpm build` and check the pages you touched
+with `pnpm dev`.

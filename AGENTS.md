@@ -45,14 +45,13 @@ All editable content lives in this repository. Nothing is read from Google Sheet
 4. **MDX files** in `src/content/home_page/` for rich homepage content
 
 ### Content Update Requests
-Lab members request changes by email to the maintainer, who has an agent implement them.
-Members may instead open a Pull Request, with an email that has Julio in CC to confirm it.
+Lab members request changes by email to the maintainer, with Julio in CC to show the change
+is approved; the maintainer has an agent implement them. Members may instead open a Pull Request.
 
 When implementing a request:
 - Change only what was asked. Keep member filenames unchanged; they are the profile URLs.
-- A request that did not come from the person concerned or from Julio (for example a change to
-  someone else's profile, or to homepage text) needs Julio's confirmation. Ask the maintainer
-  rather than assuming it.
+- A request needs Julio's approval, normally shown by Julio being in CC on the email. If that
+  is missing or unclear, ask the maintainer rather than assuming it.
 - Moving someone to alumni: set `status: alumni`, drop `group`, add `membership` years, give
   `order` the next free alumni value, and keep the rest of the profile.
 - Verify with `pnpm build` (schema errors fail the build; watch for `[featured publications]`
